@@ -1,0 +1,54 @@
+version: "3.1"
+
+nlu:
+  - intent: greet
+    examples: |
+      - Chào
+      - Xin chào
+      - Hi
+  - intent: ask_name
+    examples: |
+      - Tên bạn là gì?
+      - Bạn tên gì?
+      - Bạn là ai?
+  - intent: goodbye
+    examples: |
+      - Tạm biệt
+      - Chào tạm biệt
+      - Bye
+  
+  # Intent về kích thước giày
+  - intent: ask_shoe_size_us
+    examples: |
+      - Kích thước giày Nike tiêu chuẩn theo US là gì?
+      - Kích thước giày US của Nike như thế nào?
+      - Làm sao để chọn kích thước giày Nike theo US?
+      - Giày Nike có bảng size theo chuẩn US không?
+      - Size giày US của Nike là bao nhiêu?
+
+  - intent: ask_shoe_size_conversion
+    examples: |
+      - Cách chuyển đổi kích thước giày từ US sang EU?
+      - Size giày US 9 tương đương với size nào ở Việt Nam?
+      - Size giày EU 42 là bao nhiêu size US?
+      - Cách chuyển đổi kích thước giày giữa US và EU?
+
+  - intent: ask_shoe_type
+    examples: |
+      - Giày Nike nào tốt cho chạy bộ?
+      - Giày Nike nào phù hợp với tập gym?
+      - Giày Nike nào tốt cho bóng rổ?
+      - Tôi nên mua giày Nike nào để chạy bộ?
+
+  - intent: ask_shoe_color
+    examples: |
+      - Giày Nike màu đen có sẵn không?
+      - Giày Nike màu trắng có nhiều không?
+      - Tôi muốn giày Nike màu đỏ, có không?
+      - Giày Nike màu xanh có sẵn trong cửa hàng không?
+
+  - intent: ask_shoe_material
+    examples: |
+      - Giày Nike làm bằng chất liệu gì?
+      - Chất liệu của giày Nike Air Max là gì?
+      - Giày Nike dùng chất liệu gì để thoáng khí?

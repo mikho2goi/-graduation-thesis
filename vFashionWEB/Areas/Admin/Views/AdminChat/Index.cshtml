@@ -1,0 +1,114 @@
+﻿<!-- Đảm bảo jQuery được tải trước jQuery.SignalR -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- Tải jQuery -->
+<script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script> <!-- Tải jquery.signalR trước -->
+<script src="~/signalr/hubs"></script>  <!-- Tải SignalR hubs sau khi jQuery và jquery.signalR -->
+
+<div class="main-content">
+    <!-- content -->
+    <div class="container-fluid content-top-gap">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb my-breadcrumb">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "AdminHome")">Admin</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Tư vấn</li>
+            </ol>
+        </nav>
+
+        @{
+            var u = Session["use"] as vFashionWEB.Models.NguoiDung;
+        }
+
+        <div class="data-tables">
+            <div class="row">
+                <div class="col-lg-12 chart-grid mb-4">
+                    <div class="card card_border p-4">
+                        <div class="card-header chart-grid__header pl-0 pt-0">
+                            Chatting
+                        </div>
+                        <div class="messaging">
+                            <div class="inbox_msg">
+                                <div style="float:none; margin:auto" class="mesgs">
+                                    <div class="msg_history">
+                                        <!-- Example incoming message -->
+                                        <div class="incoming_msg">
+                                            <div style="margin-right:0px; margin-left:auto" class="incoming_msg_img">
+                                                <img src="~/assets/images/v1.jpg" alt="Alexander" class="img-fluid">
+                                            </div>
+                                            <div class="received_msg">
+                                                <div class="received_withd_msg">
+                                                    <p>Tư vấn trực tiếp cho khách hàng ở đây</p>
+                                                    <span class="time_date"> @DateTime.Now </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- Example outgoing message -->
+                                        <div class="outgoing_msg">
+                                            <div class="sent_msg">
+                                                <p style="list-style:none" id="discussion"></p>
+                                                <span class="time_date"> @DateTime.Now </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="type_msg">
+                                        <div class="input_msg_write">
+                                            <input type="text" id="message" class="write_msg" placeholder="Nhập tin nhắn" />
+                                            <button style="right:45px" class="msg_send_btn" type="button" id="sendmessage" value="Send">
+                                                <i class="fa fa-paper-plane-o" aria-hidden="true"></i>
+                                            </button>
+                                            <input type="hidden" id="displayname" value="@u.Hoten" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(function () {
+            // Tạo đối tượng SignalR Hub
+            var chat = $.connection.myHub1;
+
+            // Client-side method để nhận tin nhắn từ server và hiển thị
+            chat.client.addNewMessageToPage = function (name, message) {
+                $('#discussion').append('<li><strong>' + htmlEncode(name) + '</strong>: ' + htmlEncode(message) + '</li>');
+            };
+
+            // Khởi tạo kết nối SignalR
+            $.connection.hub.start().done(function () {
+                console.log("SignalR connected successfully");
+
+                // Khi nhấn gửi tin nhắn
+                $('#sendmessage').click(function () {
+                    var message = $('#message').val();
+                    if (message.trim() !== "") { // Kiểm tra xem người dùng có nhập tin nhắn không
+                        chat.server.send($('#displayname').val(), message);
+                        $('#message').val('').focus(); // Xóa nội dung và focus lại vào ô nhập liệu
+                    } else {
+                        alert("Please enter a message.");
+                    }
+                });
+
+                // Optional: Xử lý phím Enter để gửi tin nhắn
+                $('#message').keypress(function (event) {
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        $('#sendmessage').click();
+                    }
+                });
+            }).fail(function () {
+                console.log("Error while starting SignalR connection");
+            });
+        });
+
+        // Hàm mã hóa HTML để tránh XSS
+        function htmlEncode(value) {
+            return $('<div/>').text(value).html();
+        }
+    </script>
+}

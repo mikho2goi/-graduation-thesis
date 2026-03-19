@@ -1,0 +1,231 @@
+﻿<!-- Chatbox Container -->
+<div id="chatbot-container">
+    <!-- Chatbot Button -->
+    <button id="chatbot-btn" onclick="toggleChatBox()">Chat with us</button>
+
+    <!-- Chatbot Dialog -->
+    <div id="chatbot-dialog">
+        <div class="chat-header">
+            <span>Chatbot</span>
+            <button class="close-btn" onclick="toggleChatBox()">×</button>
+        </div>
+        <div id="chatbox-messages" class="chat-body">
+            <!-- Tin nhắn chào hỏi ban đầu -->
+            <div class="message bot-message">Chào, tôi có thể giúp gì cho bạn?</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" placeholder="Type a message..." id="chat-input" onkeydown="checkEnter(event)" />
+            <button id="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+</div>
+
+<!-- Inline CSS -->
+<style>
+    /* Chatbox Container */
+    #chatbot-container {
+        position: fixed;
+        bottom: 60px;
+        right: 20px;
+        z-index: 1000;
+    }
+
+    /* Chatbot Button */
+    #chatbot-btn {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s;
+    }
+
+        #chatbot-btn:hover {
+            background-color: #0056b3;
+        }
+
+    /* Chatbox Dialog */
+    #chatbot-dialog {
+        display: none;
+        width: 300px;
+        height: 400px;
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        border: 1px solid #ddd;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+    }
+
+    /* Chat Header */
+    .chat-header {
+        background-color: #007bff;
+        color: white;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 16px;
+    }
+
+        .chat-header .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+    /* Chat Body */
+    .chat-body {
+        padding: 20px;
+        height: 270px;
+        overflow-y: auto;
+        background-color: #f9f9f9;
+        font-size: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px; /* Thiết lập khoảng cách giữa các tin nhắn */
+    }
+
+    .message {
+        padding: 10px;
+        border-radius: 5px;
+        max-width: 80%;
+        display: inline-block;
+        word-wrap: break-word;
+    }
+
+    .user-message {
+        background-color: #007bff;
+        color: white;
+        text-align: left;
+        margin-left: 0;
+    }
+
+    .bot-message {
+        background-color: #f1f1f1;
+        color: #333;
+        text-align: right;
+        margin-right: 0;
+    }
+
+    /* Chat Footer */
+    .chat-footer {
+        padding: 15px;
+        background-color: #f1f1f1;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        border-top: 1px solid #ddd;
+    }
+
+        .chat-footer input[type="text"] {
+            width: 80%;
+            padding: 8px;
+            font-size: 14px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .chat-footer button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+            .chat-footer button:hover {
+                background-color: #0056b3;
+            }
+</style>
+
+<!-- Inline JavaScript -->
+<script>
+
+    // Function to toggle chatbox visibility
+    function toggleChatBox() {
+        const chatDialog = document.getElementById("chatbot-dialog");
+        const chatButton = document.getElementById("chatbot-btn");
+
+        if (chatDialog.style.display === "none" || chatDialog.style.display === "") {
+            chatDialog.style.display = "block";
+            chatButton.style.display = "none";
+        } else {
+            chatDialog.style.display = "none";
+            chatButton.style.display = "block";
+        }
+    }
+
+    let isBotReplying = false;  // Biến trạng thái quản lý việc bot đang trả lời hay không
+
+    // Function to send message to the bot
+    function sendMessage() {
+        const messageInput = document.getElementById("chat-input");
+        const message = messageInput.value.trim();  // Lấy tin nhắn và loại bỏ khoảng trắng
+
+        // Không gửi tin nhắn nếu bot chưa trả lời hoặc tin nhắn trống
+        if (message !== "" && !isBotReplying) {
+            appendMessage(message, 'user');
+            messageInput.value = '';  // Xóa ô nhập sau khi gửi tin nhắn
+
+            // Đặt trạng thái bot đang trả lời
+            isBotReplying = true;
+
+            // Gửi tin nhắn đến Rasa Bot qua API
+            fetch('http://localhost:5005/webhooks/rest/webhook', {  // Đảm bảo URL chính xác
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ "message": message })
+            })
+                .then(response => response.json())  // Chuyển đổi phản hồi từ API thành JSON
+                .then(data => {
+                    // Kiểm tra dữ liệu trả về từ bot và append vào giao diện
+                    if (data && data.length > 0) {
+                        const botResponse = data[0].text;
+                        appendMessage(botResponse, 'bot');
+                    } else {
+                        appendMessage("Bot didn't respond, please try again.", 'bot');  // Phản hồi mặc định nếu bot không trả lời
+                    }
+                    isBotReplying = false;  // Sau khi bot trả lời, cho phép gửi tin nhắn tiếp theo
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    appendMessage("Error communicating with bot. Please try again later.", 'bot');  // Phản hồi lỗi khi có sự cố
+                    isBotReplying = false;  // Nếu có lỗi, cũng cho phép gửi tin nhắn tiếp theo
+                });
+        }
+    }
+
+    // Function to append message to chat
+    function appendMessage(message, sender) {
+        const messageContainer = document.getElementById("chatbox-messages");
+
+        const messageElement = document.createElement("div");
+        messageElement.classList.add('message', `${sender}-message`);
+        messageElement.textContent = message;
+
+        messageContainer.appendChild(messageElement);
+        messageContainer.scrollTop = messageContainer.scrollHeight;  // Auto-scroll to the latest message
+    }
+
+    // Function to check if Enter key is pressed
+    function checkEnter(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();  // Ngừng hành động mặc định của phím Enter (gửi form)
+            sendMessage();  // Gửi tin nhắn khi nhấn Enter
+        }
+    }
+
+    // Gắn sự kiện cho ô nhập tin nhắn để lắng nghe phím Enter
+    document.getElementById("chat-input").addEventListener("keydown", checkEnter);
+
+</script>

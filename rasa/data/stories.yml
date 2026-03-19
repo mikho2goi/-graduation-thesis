@@ -1,0 +1,38 @@
+version: "3.1"
+
+stories:
+  - story: user greets and asks name
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: ask_name
+      - action: utter_ask_name
+
+  - story: goodbye story
+    steps:
+      - intent: goodbye
+      - action: utter_goodbye
+  - story: user asks about US shoe size
+    steps:
+      - intent: ask_shoe_size_us
+      - action: utter_shoe_size_us
+
+  - story: user asks about shoe size conversion
+    steps:
+      - intent: ask_shoe_size_conversion
+      - action: utter_shoe_size_conversion
+
+  - story: user asks for shoe type recommendation
+    steps:
+      - intent: ask_shoe_type
+      - action: utter_shoe_type
+
+  - story: user asks about shoe color availability
+    steps:
+      - intent: ask_shoe_color
+      - action: utter_shoe_color
+
+  - story: user asks about shoe material
+    steps:
+      - intent: ask_shoe_material
+      - action: utter_shoe_material

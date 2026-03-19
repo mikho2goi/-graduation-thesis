@@ -1,0 +1,33 @@
+version: "3.1"
+
+intents:
+  - greet
+  - ask_name
+  - goodbye
+  - ask_shoe_size_us
+  - ask_shoe_size_conversion
+  - ask_shoe_type
+  - ask_shoe_color
+  - ask_shoe_material
+
+responses:
+  utter_greet:
+    - text: "Chào bạn! Tôi có thể giúp gì cho bạn?"
+  utter_ask_name:
+    - text: "Tôi là một chatbot, bạn có thể gọi tôi là Bot."
+  utter_goodbye:
+    - text: "Tạm biệt! Hẹn gặp lại."
+  utter_shoe_size_us:
+    - text: "Kích thước giày Nike theo chuẩn US thường bắt đầu từ size 6 (cho nữ) và size 7 (cho nam). Tuy nhiên, các size có thể thay đổi tùy theo mẫu giày. Bạn có thể tham khảo bảng size chi tiết trên trang web của Nike."
+  utter_shoe_size_conversion:
+    - text: "Để chuyển đổi kích thước giày giữa US và EU, bạn có thể sử dụng bảng chuyển đổi kích thước. Ví dụ, size US 9 tương đương với size EU 42.5."
+  utter_shoe_type:
+    - text: "Nike có nhiều loại giày phù hợp với từng nhu cầu. Nếu bạn muốn giày chạy bộ, hãy thử dòng Nike Air Zoom hoặc Nike React. Nếu bạn tìm giày cho gym, Nike Metcon là một lựa chọn tốt."
+  utter_shoe_color:
+    - text: "Giày Nike có nhiều màu sắc, từ các tông màu cơ bản như đen và trắng, đến các màu sắc rực rỡ như đỏ và xanh. Bạn có thể kiểm tra màu sắc hiện có trong cửa hàng online của Nike."
+  utter_shoe_material:
+    - text: "Giày Nike thường được làm từ các chất liệu vải lưới thoáng khí, da tổng hợp hoặc cao su. Các chất liệu này giúp giày nhẹ và thoải mái khi sử dụng."
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true
